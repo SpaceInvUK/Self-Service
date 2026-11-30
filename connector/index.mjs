@@ -135,7 +135,12 @@ async function connect() {
   socket = makeWASocket({
     auth: state,
     logger,
-    browser: Browsers.ubuntu("cAssistAI"),
+    // WhatsApp expects a known browser name; the phone-number code fails with
+    // custom names. Shown in "Aparelhos conectados" as "Chrome (Ubuntu)".
+    browser: Browsers.ubuntu("Chrome"),
+    // Each pairing attempt lives 2 minutes, so the 8-letter code has time
+    // to be typed on the phone.
+    qrTimeout: 120000,
     markOnlineOnConnect: false,
     syncFullHistory: false,
   });

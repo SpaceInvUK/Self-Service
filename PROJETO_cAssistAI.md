@@ -459,6 +459,12 @@ Ter em mãos: o celular com o WhatsApp que vai atender (de preferência um núme
 
 Toda alteração no app passa a ser registrada aqui, da mais recente para a mais antiga.
 
+**1.7.2 — 30/11/2026 — conector se apresenta como Chrome**
+
+- Relato: o código de 8 letras é gerado, mas nunca funciona no WhatsApp. O teste foi feito antes de o servidor receber a 1.7.1 (ainda em 523b996), então o código velho na tela ainda pode ter influído.
+- Encontrado no Baileys: o pedido de código envia ao WhatsApp o nome do "navegador" do aparelho (`companion_platform_display`); o conector usava "cAssistAI (Ubuntu)", nome que não é de navegador, e há relatos de o código falhar com nomes personalizados. Agora usa `Browsers.ubuntu("Chrome")` (aparece como "Chrome (Ubuntu)" em Aparelhos conectados). Cada tentativa de conexão passa a durar 2 min (`qrTimeout`), dando mais tempo para digitar o código.
+- Verificado: sintaxe do conector. Não verificado: pareamento real (depende do celular do proprietário).
+
 **1.7.1 — 30/11/2026 — conexão do WhatsApp pelo código e ícone sem fundo**
 
 - Relato: pelo APK, ao conectar o WhatsApp aparecia "Failed to fetch" e o código não funcionava no celular. Ícone ainda com bola branca ao redor.
