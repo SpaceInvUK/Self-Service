@@ -15,6 +15,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      HAS_SECRET: ${{ secrets.ANDROID_KEYSTORE_B64 != '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -28,12 +30,45 @@ jobs:
           gradle-version: "8.14.3"
 
       # Same signing key on every build, so a new APK installs over the old one.
-      - uses: actions/cache@v4
+      # Best: the repository secret ANDROID_KEYSTORE_B64 (base64 of the .jks,
+      # alias "cassistai"). Without it, the key lives in the Actions cache:
+      # each build restores the latest copy and saves it again.
+      - name: Restore signing key from cache
+        if: ${{ env.HAS_SECRET != 'true' }}
+        uses: actions/cache/restore@v4
         with:
-          path: ~/.android/debug.keystore
-          key: cassistai-debug-keystore-v1
+          path: ${{ runner.temp }}/cassist.jks
+          key: cassistai-keystore-${{ github.run_id }}
+          restore-keys: cassistai-keystore-
+
+      - name: Prepare signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS: ${{ runner.temp }}/cassist.jks
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$KS"; echo "Chave: segredo do repositório"
+          elif [ -f "$KS" ]; then
+            echo "Chave: reaproveitada do cache"
+          else
+            keytool -genkeypair -keystore "$KS" -storepass cassistai -keypass cassistai \
+              -alias cassistai -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=cAssistAI" -noprompt
+            echo "Chave: NOVA (primeira vez)"
+          fi
+          keytool -list -v -keystore "$KS" -storepass "${{ secrets.ANDROID_KEYSTORE_PASSWORD || 'cassistai' }}" | grep -i "SHA256:" | head -1
+          echo "CASSIST_KEYSTORE=$KS" >> "$GITHUB_ENV"
+
+      - name: Save signing key to cache
+        if: ${{ env.HAS_SECRET != 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/cassist.jks
+          key: cassistai-keystore-${{ github.run_id }}
 
       - name: Build APK
+        env:
+          CASSIST_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: gradle -p android assembleDebug -PversionCode=${{ github.run_number }}
 
       - name: Name the APK

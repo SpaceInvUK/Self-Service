@@ -459,6 +459,14 @@ Ter em mãos: o celular com o WhatsApp que vai atender (de preferência um núme
 
 Toda alteração no app passa a ser registrada aqui, da mais recente para a mais antiga.
 
+**APK 1.0.4 — 30/11/2026 — atualização do app sem "app não instalado"**
+
+- Relato: ao instalar o APK novo por cima, o Android dizia "app não instalado".
+- Causa: cada APK (1.0.1, 1.0.2, 1.0.3) saiu assinado com uma chave diferente (conferido pelos certificados). O cache da chave no GitHub nunca guardou nada (o arquivo não existia onde o cache procurava).
+- Correção: o GitHub Actions cria uma chave própria do cAssistAI uma vez e a guarda no cache do GitHub, fora do repositório; cada nova versão reaproveita essa chave e salva de novo. Se existir o segredo `ANDROID_KEYSTORE_B64` no repositório, ele tem prioridade (forma mais segura, para depois).
+- Limite: o cache do GitHub apaga o que fica 7 dias sem uso. Se passar mais de 7 dias sem nova versão do app, a chave pode se perder e será preciso desinstalar/instalar de novo. Solução definitiva: guardar a chave como segredo do repositório (precisa do computador).
+- O proprietário precisa desinstalar o app atual uma única vez e instalar o 1.0.4; depois disso as atualizações instalam por cima.
+
 **1.7.2 — 30/11/2026 — conector se apresenta como Chrome**
 
 - Relato: o código de 8 letras é gerado, mas nunca funciona no WhatsApp. O teste foi feito antes de o servidor receber a 1.7.1 (ainda em 523b996), então o código velho na tela ainda pode ter influído.

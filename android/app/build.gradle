@@ -16,6 +16,26 @@ android {
         buildConfigField 'String', 'APP_URL', "\"${project.property('cassistUrl')}\""
     }
 
+    // One fixed key for every build, so a new APK installs over the old one.
+    // The CI creates/keeps it outside the repository (CASSIST_KEYSTORE).
+    def ks = System.getenv('CASSIST_KEYSTORE')
+    signingConfigs {
+        cassist {
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('CASSIST_KEYSTORE_PASSWORD') ?: 'cassistai'
+                keyAlias 'cassistai'
+                keyPassword System.getenv('CASSIST_KEYSTORE_PASSWORD') ?: 'cassistai'
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            if (ks) signingConfig signingConfigs.cassist
+        }
+    }
+
     buildFeatures {
         buildConfig true
     }
