@@ -90,7 +90,19 @@ const statusNames = {
   CANCELADO: "Cancelado",
 };
 async function api(path, options = {}) {
-  const r = await fetch("/api" + path, {
+  let r;
+  try {
+    r = await doFetch(path, options);
+  } catch {
+    // Network hiccup (e.g. the app went to the background to open WhatsApp).
+    const e = Error("Sem conexão com o cAssistAI agora. Tentando de novo…");
+    e.offline = true;
+    throw e;
+  }
+  return readResponse(r);
+}
+function doFetch(path, options) {
+  return fetch("/api" + path, {
     ...options,
     headers:
       options.body instanceof FormData
@@ -101,6 +113,8 @@ async function api(path, options = {}) {
         ? JSON.stringify(options.body)
         : options.body,
   });
+}
+async function readResponse(r) {
   const data = await r.json();
   if (!r.ok) {
     const e = Error(data.error || "Ocorreu um erro.");
@@ -2975,7 +2989,8 @@ function Numbers({ data, cid, act, notify, isAdmin }) {
         const r = await api(`/companies/${cid}/numbers/${qr.id}/qr`);
         setQr((v) => ({ ...v, ...r }));
       } catch (e) {
-        notify(e.message, true);
+        // Polling: a brief drop is normal while switching to WhatsApp.
+        if (!e.offline) notify(e.message, true);
       }
     }, 3000);
     return () => clearInterval(timer);
@@ -3207,7 +3222,13 @@ function Numbers({ data, cid, act, notify, isAdmin }) {
                   <p className="muted small">
                     No celular, em Conectar um aparelho, toque em{" "}
                     <strong>Conectar com número de telefone</strong> e digite
-                    este código.
+                    este código. Se ele mudar aqui, use o novo: o WhatsApp troca
+                    o código depois de alguns instantes. Código para +
+                    {qr.pair_phone}.
+                  </p>
+                  <p className="muted small">
+                    Não funcionou? Confira em Aparelhos conectados se já não há
+                    4 aparelhos (o limite do WhatsApp) e remova um antigo.
                   </p>
                 </>
               ) : (
@@ -3226,12 +3247,12 @@ function Numbers({ data, cid, act, notify, isAdmin }) {
                   }}
                 >
                   <label>
-                    Número do WhatsApp com DDI e DDD
+                    Número do WhatsApp, com o código do país
                     <input
                       name="phone"
-                      inputMode="numeric"
+                      inputMode="tel"
                       required
-                      placeholder="Ex.: 5511987654321"
+                      placeholder="Ex.: +44 7535 971940 ou +55 11 98765-4321"
                     />
                   </label>
                   <Button type="submit" variant="secondary">

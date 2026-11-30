@@ -66,7 +66,10 @@ import {
 
 export const db = openDB();
 // Google keys can be saved from the panel (Agenda); .env still wins.
-for (const row of q(db, "SELECT key,value FROM app_config WHERE key LIKE 'GOOGLE_%'"))
+for (const row of q(
+  db,
+  "SELECT key,value FROM app_config WHERE key LIKE 'GOOGLE_%'",
+))
   if (!process.env[row.key]) process.env[row.key] = row.value;
 const app = express();
 const host = process.env.HOST || "127.0.0.1",
@@ -1210,9 +1213,13 @@ app.get(base + "/numbers/:id/qr", (req, res) => {
 // the user types an 8-character code generated for that number.
 app.post(base + "/numbers/:id/pair", (req, res) => {
   if (req.user.role !== "admin") fail("Acesso não autorizado.", 403);
-  const phone = String(req.body.phone || "").replace(/\D/g, "");
-  if (!/^\d{10,15}$/.test(phone))
-    fail("Informe o número com DDI e DDD, só números. Ex.: 5511987654321.");
+  const raw = String(req.body.phone || "").trim();
+  const phone = raw.replace(/^00/, "").replace(/\D/g, "");
+  // A national number ("07535…", "011…") would get a code for the wrong number.
+  if (/^0/.test(raw) || !/^\d{10,15}$/.test(phone))
+    fail(
+      "Informe o número com o código do país, sem o 0 da frente. Ex.: +44 7535 971940 (Reino Unido) ou +55 11 98765-4321 (Brasil).",
+    );
   const r = run(
     db,
     "UPDATE numbers SET pair_phone=?,pair_code=NULL WHERE id=? AND company_id=?",
@@ -1277,7 +1284,11 @@ app.post("/api/connector/heartbeat", connector, (req, res) => {
   const online = status === "online";
   run(
     db,
-    "UPDATE numbers SET status=?,heartbeat=?,qr=?,phone=?,pair_code=COALESCE(?,pair_code) WHERE id=?",
+    // The connector reports its current code ("" once it expired), so the
+    // panel never shows a code that no longer works.
+    req.body.pairCode === undefined
+      ? "UPDATE numbers SET status=?,heartbeat=?,qr=?,phone=?,pair_code=COALESCE(?,pair_code) WHERE id=?"
+      : "UPDATE numbers SET status=?,heartbeat=?,qr=?,phone=?,pair_code=? WHERE id=?",
     status,
     now(),
     qr || null,

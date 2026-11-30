@@ -459,6 +459,15 @@ Ter em mãos: o celular com o WhatsApp que vai atender (de preferência um núme
 
 Toda alteração no app passa a ser registrada aqui, da mais recente para a mais antiga.
 
+**1.7.1 — 30/11/2026 — conexão do WhatsApp pelo código e ícone sem fundo**
+
+- Relato: pelo APK, ao conectar o WhatsApp aparecia "Failed to fetch" e o código não funcionava no celular. Ícone ainda com bola branca ao redor.
+- Causas encontradas no código: o painel continuava mostrando o código de 8 letras depois que o WhatsApp o trocava (a central mantinha o código antigo até a conexão ficar ativa); o exemplo de número era brasileiro, e um número britânico digitado como "07535…" geraria o código para o número errado; "Failed to fetch" era o erro de rede sem tradução, mostrado a cada consulta automática (comum ao trocar do app para o WhatsApp). Também é possível o limite de 4 aparelhos conectados do WhatsApp.
+- Corrigido: o conector informa sempre o código atual ("" quando expira) e a central espelha, então o painel mostra só o código válido e pede outro automaticamente; número com 0 na frente ou sem código do país é recusado com exemplo (+44 7535 971940 / +55 11 98765-4321); o painel mostra para qual número é o código e explica o limite de 4 aparelhos; erros de rede viram "Sem conexão com o cAssistAI agora. Tentando de novo…" e não aparecem nas consultas automáticas.
+- Liberado um aparelho conectado: a sessão do WhatsApp Web usada para ler as conversas de teste foi desconectada, e os dados da sessão e os textos copiados foram apagados deste ambiente.
+- Ícone: fundo transparente (sem a bola branca), só as frutas e a folha, maior (76% da área do ícone adaptativo); em Androids antigos, só o logo. Precisa instalar o APK novo.
+- Verificado: API (número com 0 recusado; com +44 aceito; código mostrado; código expirado some do painel e um novo é pedido); testes unitários (20) e de navegador (2); prévia do ícone em formato redondo. Não verificado: pareamento real no celular.
+
 **1.7 — 30/11/2026 — telas que cabem no celular, contatos do celular, horários e Google**
 
 - Pedidos do proprietário: ícone do APK maior; telas sem precisar rolar nem dar zoom; idioma conforme o país e opção em Ajustes (respondido: possível, fica para a próxima etapa); como ligar o Google Agenda (o botão não fazia nada); botões de ligar/desligar no lugar das caixinhas; horário específico do bot e seleção de dias mais simples; escolher os contatos do celular no app; tirar "Do seu jeito, bem organizado"; dúvida sobre criar empresas dentro da conta do cliente; se o ícone muda sozinho.

@@ -100,7 +100,7 @@ async function heartbeat() {
     status,
     qr,
     phone,
-    pairCode,
+    pairCode: pairCode || "",
     ...(status === "online" ? { teamJid: teamJid || "" } : {}),
   });
   if (Number.isInteger(r.audioMaxSeconds)) audioMaxSeconds = r.audioMaxSeconds;
