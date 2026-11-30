@@ -66,7 +66,9 @@ public class MainActivity extends Activity {
                 r = insets.getSystemWindowInsetRight(); b = insets.getSystemWindowInsetBottom();
             }
             v.setPadding(l, t, r, b);
-            return insets;
+            // Used up here: the page must not add the same space again
+            // (the bottom menu was going up twice the navigation bar).
+            return Build.VERSION.SDK_INT >= 30 ? WindowInsets.CONSUMED : insets.consumeSystemWindowInsets();
         });
         // Dark clock/battery icons on the light background.
         getWindow().setStatusBarColor(Color.parseColor("#F7F8FA"));

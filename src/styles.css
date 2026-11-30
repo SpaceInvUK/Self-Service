@@ -3766,3 +3766,11 @@ details.fold[open] > summary {
     margin-top: 0;
   }
 }
+/* Phone: the top bar stays put while the page scrolls, like the bottom menu. */
+@media (max-width: 900px) {
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 45;
+  }
+}

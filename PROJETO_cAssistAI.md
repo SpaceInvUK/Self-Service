@@ -461,6 +461,13 @@ Ter em mãos: o celular com o WhatsApp que vai atender (de preferência um núme
 
 Toda alteração no app passa a ser registrada aqui, da mais recente para a mais antiga.
 
+**1.8.1 — 30/11/2026 — topo fixo e menu de baixo no lugar certo**
+
+- Relato: no app 1.0.6 o menu de baixo subiu demais (ficou longe dos botões do Android) e o topo rolava junto com a página.
+- Causa do menu: o app reservava o espaço da barra de navegação do Android e a página reservava o mesmo espaço de novo. Agora o app reserva e a página não repete (APK 1.0.7).
+- Topo: no celular a barra de cima fica fixa ao rolar, como o menu de baixo.
+- Verificado: `npm test`, testes de navegador, topo fixo ao rolar Ajustes no tamanho de celular. Não verificado: o APK num celular.
+
 **1.8.0 — 30/11/2026 — um título por tela, botão de ligar/desligar o atendimento, app abaixo da barra do celular**
 
 - Pedido: o nome da tela aparecia 3 vezes (barra de cima, título grande e aba), com uma faixa separando o topo; os botões do app ficavam embaixo da hora/bateria; faltava um botão para desligar o atendimento todo, bem visível; usar verde em algum detalhe.
