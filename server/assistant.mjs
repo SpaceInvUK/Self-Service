@@ -65,6 +65,9 @@ export function settingsFor(company) {
     slot: slotOptions.includes(s.slot) ? s.slot : 60,
     gap: [0, 5, 10, 15, 30, 60].includes(s.gap) ? s.gap : 0,
     days: { ...defaultDays, ...(s.days || {}) },
+    // When the bot answers: always (default) or only in botDays.
+    botAlways: s.botAlways !== false,
+    botDays: { ...defaultDays, ...(s.botDays || {}) },
     teamGroup:
       typeof s.teamGroup === "string" && s.teamGroup.trim()
         ? s.teamGroup.trim()
@@ -83,6 +86,7 @@ export function cleanSettings(input, current) {
     "askOwner",
     "notifyOwner",
     "hoursSet",
+    "botAlways",
   ])
     if (typeof input[k] === "boolean") out[k] = input[k];
   if (slotOptions.includes(input.slot)) out.slot = input.slot;
@@ -133,6 +137,25 @@ export function cleanSettings(input, current) {
         );
     }
     out.days = days;
+  }
+  if (input.botDays && typeof input.botDays === "object") {
+    const days = {};
+    for (let d = 0; d < 7; d++) {
+      const v = input.botDays[d];
+      if (v === null || v === undefined || v === false) days[d] = null;
+      else if (
+        Array.isArray(v) &&
+        validTime(v[0]) &&
+        validTime(v[1]) &&
+        v[0] < v[1]
+      )
+        days[d] = [v[0], v[1]];
+      else
+        throw Error(
+          "Horário inválido: use HH:MM e abertura antes do fechamento.",
+        );
+    }
+    out.botDays = days;
   }
   return out;
 }

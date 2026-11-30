@@ -3460,3 +3460,187 @@ details.fold[open] > summary {
     max-width: none;
   }
 }
+/* On/off switches (text on the left, switch on the right). */
+.check {
+  justify-content: space-between;
+  padding: 6px 0;
+}
+.check input {
+  order: 2;
+  appearance: none;
+  -webkit-appearance: none;
+  width: 44px !important;
+  height: 26px;
+  min-height: 26px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 13px !important;
+  background: #d9d3de !important;
+  position: relative;
+  flex: none;
+  cursor: pointer;
+  transition: background 0.15s;
+  box-shadow: none !important;
+}
+.check input::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px #0003;
+  transition: transform 0.15s;
+}
+.check input:checked {
+  background: var(--green) !important;
+}
+.check input:checked::before {
+  transform: translateX(18px);
+}
+.check > span {
+  flex: 1;
+}
+/* Hours: day chips and one time range. */
+.hours-picker {
+  margin: 6px 0 14px;
+}
+.day-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.day-chips button {
+  border: 1px solid var(--border);
+  background: #fff;
+  border-radius: 999px;
+  padding: 7px 12px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.day-chips button.on {
+  background: var(--purple);
+  border-color: var(--purple);
+  color: #fff;
+  font-weight: 600;
+}
+.time-range {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+.time-range strong {
+  width: 36px;
+}
+.time-range input[type="time"] {
+  width: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 8px;
+  font: inherit;
+  background: #fff;
+}
+.book-search {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 10px;
+  font: inherit;
+}
+.section-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 14px;
+}
+.desktop-only {
+  display: contents;
+}
+/* Phones: everything sized to fit the screen without scrolling around. */
+@media (max-width: 900px) {
+  .desktop-only {
+    display: none;
+  }
+  .topbar {
+    height: 56px;
+    padding: 0 14px;
+  }
+  .content {
+    padding: 12px 12px 0;
+  }
+  .page-heading {
+    margin-bottom: 10px !important;
+    gap: 8px;
+  }
+  .page-heading h1 {
+    font-size: 22px !important;
+    margin: 0 !important;
+  }
+  .page-heading p {
+    display: none;
+  }
+  .footer {
+    display: none;
+  }
+  .tabs {
+    margin-bottom: 10px;
+  }
+  .tabs button {
+    padding: 7px 12px;
+  }
+  .settings-card {
+    padding: 14px 16px;
+  }
+  .settings-card h2 {
+    font-size: 17px;
+  }
+  .first-steps {
+    margin-bottom: 12px;
+  }
+  .first-steps li,
+  .todo-list li {
+    padding: 7px 0;
+  }
+  .first-steps li .muted {
+    display: none;
+  }
+  .first-steps .button,
+  .todo-list .button {
+    padding: 6px 12px;
+    min-height: 0;
+  }
+  .progress {
+    margin: 6px 0 6px;
+  }
+  .mini-stats {
+    margin-top: 12px;
+  }
+  .mini-stats div {
+    padding: 8px 10px;
+  }
+  /* Conversation list grows with its content; an open chat fills the screen. */
+  .inbox-layout {
+    height: auto !important;
+    min-height: 0;
+  }
+  .inbox-layout.has-selection {
+    height: calc(100dvh - 56px - 64px - 24px) !important;
+  }
+  .conversation-list {
+    border-right: 0;
+  }
+  .list-tabs {
+    padding: 10px 14px;
+  }
+  .inbox-layout:not(.has-selection) ~ * {
+    display: none;
+  }
+}

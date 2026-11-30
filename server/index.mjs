@@ -20,6 +20,7 @@ import {
 } from "./db.mjs";
 import { makeWorkbook, parseWorkbook, demoKnowledge } from "./workbook.mjs";
 import { reply, needsHuman } from "./engine.mjs";
+import { withinDays } from "./hours.mjs";
 import { aiReady, aiBase, transcribe, audioMaxSeconds } from "./ai.mjs";
 import {
   settingsFor,
@@ -64,6 +65,9 @@ import {
 } from "./local-connectors.mjs";
 
 export const db = openDB();
+// Google keys can be saved from the panel (Agenda); .env still wins.
+for (const row of q(db, "SELECT key,value FROM app_config WHERE key LIKE 'GOOGLE_%'"))
+  if (!process.env[row.key]) process.env[row.key] = row.value;
 const app = express();
 const host = process.env.HOST || "127.0.0.1",
   port = Number(process.env.PORT || 3000);
@@ -416,6 +420,7 @@ app.get(base + "/state", (req, res) => {
       new Date(Date.now() - 86400000).toISOString(),
     ),
     google: {
+      redirect: googleRedirect(),
       configured: googleConfigured(),
       connected: Boolean(
         one(db, "SELECT 1 FROM google_accounts WHERE company_id=?", cid),
@@ -560,6 +565,27 @@ app.get(base + "/google/connect", (req, res) => {
   const state = randomBytes(24).toString("hex");
   googleStates.set(state, { cid: req.company.id, at: Date.now() });
   res.json({ url: googleAuthUrl(googleRedirect(), state) });
+});
+app.put("/api/google/config", auth, admin, (req, res) => {
+  const id = text(req.body.clientId, 300),
+    secret = text(req.body.clientSecret, 300);
+  if (!/^[\w-]+\.apps\.googleusercontent\.com$/.test(id))
+    fail("O ID do cliente termina com .apps.googleusercontent.com.");
+  if (secret.length < 10) fail("Cole a chave secreta do cliente.");
+  for (const [k, v] of [
+    ["GOOGLE_CLIENT_ID", id],
+    ["GOOGLE_CLIENT_SECRET", secret],
+  ]) {
+    run(
+      db,
+      "INSERT INTO app_config(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+      k,
+      v,
+    );
+    process.env[k] = v;
+  }
+  audit(db, null, req.user.id, "google.config");
+  res.json({ ok: true });
 });
 app.delete(base + "/google", (req, res) => {
   if (req.user.role !== "admin") fail("Acesso não autorizado.", 403);
@@ -897,6 +923,16 @@ async function respond(id) {
     c.id,
   );
   const input = rows.map((r) => r.text).join("\n");
+  // Outside the bot's own hours the conversation is left to the people.
+  {
+    const co = one(
+      db,
+      "SELECT settings FROM companies WHERE id=?",
+      c.company_id,
+    );
+    const st = settingsFor(co);
+    if (!st.botAlways && !withinDays(st.botDays, st.tz)) return;
+  }
   const company = one(db, "SELECT * FROM companies WHERE id=?", c.company_id),
     settings = settingsFor(company),
     k = knowledgeFor(db, company);

@@ -1,7 +1,16 @@
 package com.cassistai.app;
 
 import android.app.Activity;
+import android.Manifest;
 import android.app.DownloadManager;
+import android.content.pm.PackageManager;
+import android.database.Cursor;
+import android.provider.ContactsContract;
+import android.webkit.JavascriptInterface;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import java.util.HashSet;
+import java.util.Set;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
@@ -25,6 +34,7 @@ import android.widget.Toast;
  */
 public class MainActivity extends Activity {
     private static final int FILE_REQUEST = 1;
+    private static final int CONTACTS_REQUEST = 2;
     private WebView web;
     private ValueCallback<Uri[]> fileCallback;
     private final Uri home = Uri.parse(BuildConfig.APP_URL);
@@ -42,6 +52,12 @@ public class MainActivity extends Activity {
         s.setLoadWithOverviewMode(true);
         s.setUseWideViewPort(true);
         s.setMediaPlaybackRequiresUserGesture(false);
+        // The panel fits the screen: no pinch zoom and the same text size on
+        // every phone, so pages do not jump around.
+        s.setSupportZoom(false);
+        s.setBuiltInZoomControls(false);
+        s.setDisplayZoomControls(false);
+        s.setTextZoom(100);
         s.setUserAgentString(s.getUserAgentString() + " cAssistAIApp/" + BuildConfig.VERSION_NAME);
 
         // Stay logged in between openings.
@@ -106,8 +122,77 @@ public class MainActivity extends Activity {
             }
         });
 
+        web.addJavascriptInterface(new Bridge(), "CassistNative");
+
         if (savedInstanceState != null) web.restoreState(savedInstanceState);
         else web.loadUrl(BuildConfig.APP_URL);
+    }
+
+    /** Lets the panel ask for the phone's contacts (only with permission). */
+    private class Bridge {
+        @JavascriptInterface
+        public void pickContacts() {
+            runOnUiThread(() -> {
+                if (!onOurSite()) return;
+                if (checkSelfPermission(Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED) {
+                    sendContacts();
+                } else {
+                    requestPermissions(new String[] {Manifest.permission.READ_CONTACTS}, CONTACTS_REQUEST);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public String version() {
+            return BuildConfig.VERSION_NAME;
+        }
+    }
+
+    private boolean onOurSite() {
+        String current = web.getUrl();
+        return current != null && home.getHost() != null && home.getHost().equals(Uri.parse(current).getHost());
+    }
+
+    // Contacts stay on the phone: the list goes only to the page, and the
+    // page sends to the server just the ones the owner marks.
+    private void sendContacts() {
+        new Thread(() -> {
+            JSONArray list = new JSONArray();
+            Set<String> seen = new HashSet<>();
+            String[] fields = {
+                ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
+                ContactsContract.CommonDataKinds.Phone.NUMBER,
+            };
+            try (Cursor c = getContentResolver().query(
+                    ContactsContract.CommonDataKinds.Phone.CONTENT_URI, fields, null, null,
+                    ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME + " ASC")) {
+                while (c != null && c.moveToNext() && list.length() < 5000) {
+                    String name = c.getString(0), number = c.getString(1);
+                    if (number == null) continue;
+                    String key = number.replaceAll("[^0-9+]", "");
+                    if (key.length() < 8 || !seen.add(key)) continue;
+                    JSONObject o = new JSONObject();
+                    o.put("name", name == null ? "" : name);
+                    o.put("phone", number);
+                    list.put(o);
+                }
+            } catch (Exception e) {
+                list = new JSONArray();
+            }
+            String json = list.toString();
+            runOnUiThread(() -> web.evaluateJavascript(
+                    "window.__cassistContacts && window.__cassistContacts(" + json + ")", null));
+        }).start();
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
+        if (requestCode == CONTACTS_REQUEST) {
+            if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) sendContacts();
+            else web.evaluateJavascript("window.__cassistContacts && window.__cassistContacts(null)", null);
+            return;
+        }
+        super.onRequestPermissionsResult(requestCode, permissions, results);
     }
 
     private void openOutside(Uri url) {

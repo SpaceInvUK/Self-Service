@@ -135,3 +135,11 @@ export function rangeLabel(startIso, endIso, tz) {
     `${String(z.hh).padStart(2, "0")}:${String(z.mm).padStart(2, "0")}`;
   return `${short[a.dow]} ${String(a.d).padStart(2, "0")}/${String(a.m).padStart(2, "0")}, das ${hm(a)} às ${hm(b)}`;
 }
+// Whether now falls inside the given days/hours (e.g. the bot's hours).
+export function withinDays(days, tz, now = new Date()) {
+  const z = zoned(now, tz);
+  const today = days?.[z.dow];
+  if (!today) return false;
+  const t = z.hh * 60 + z.mm;
+  return t >= minutes(today[0]) && t < minutes(today[1]);
+}

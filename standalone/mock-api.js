@@ -22,6 +22,16 @@ const defaultSettings = {
   teamGroup: "cAssist",
   teamTimeout: 120,
   authorized: [],
+  botAlways: true,
+  botDays: {
+    0: null,
+    1: ["08:00", "18:00"],
+    2: ["08:00", "18:00"],
+    3: ["08:00", "18:00"],
+    4: ["08:00", "18:00"],
+    5: ["08:00", "18:00"],
+    6: ["08:00", "12:00"],
+  },
   days: {
     0: null,
     1: ["08:00", "18:00"],
@@ -352,7 +362,8 @@ on("GET", C + "/state", ({ company }) => {
     teamGroup: false,
     ownerChannel: false,
     bookings: [],
-    google: { configured: false, connected: false },
+    google: { configured: false, connected: false, redirect: "" },
+    contactsAllowed: 0,
   };
 });
 on("PUT", C + "/settings", ({ company, body }) => {

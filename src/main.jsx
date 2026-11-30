@@ -815,6 +815,99 @@ const whenLabel = (iso, tz) =>
     hour: "2-digit",
     minute: "2-digit",
   });
+// Days as chips and one time range for all of them; "horário diferente"
+// opens one row per day for the cases that need it.
+const dayShort = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+function HoursPicker({ value, onChange }) {
+  const order = [1, 2, 3, 4, 5, 6, 0];
+  const open = order.filter((d) => value[d]);
+  const ranges = new Set(open.map((d) => value[d].join("-")));
+  const [detailed, setDetailed] = useState(ranges.size > 1);
+  const common = open.length ? value[open[0]] : ["08:00", "18:00"];
+  const setAll = (range) =>
+    onChange(
+      Object.fromEntries(
+        [0, 1, 2, 3, 4, 5, 6].map((d) => [d, value[d] ? range : null]),
+      ),
+    );
+  const toggleDay = (d) =>
+    onChange({ ...value, [d]: value[d] ? null : common });
+  return (
+    <div className="hours-picker">
+      <div className="day-chips">
+        {order.map((d) => (
+          <button
+            key={d}
+            type="button"
+            className={value[d] ? "on" : ""}
+            aria-pressed={Boolean(value[d])}
+            onClick={() => toggleDay(d)}
+          >
+            {dayShort[d]}
+          </button>
+        ))}
+      </div>
+      {open.length > 0 && !detailed && (
+        <div className="time-range">
+          Das
+          <input
+            type="time"
+            aria-label="Começa às"
+            value={common[0]}
+            onChange={(e) => setAll([e.target.value, common[1]])}
+          />
+          às
+          <input
+            type="time"
+            aria-label="Termina às"
+            value={common[1]}
+            onChange={(e) => setAll([common[0], e.target.value])}
+          />
+        </div>
+      )}
+      {open.length > 0 && detailed && (
+        <div className="hours-grid">
+          {open.map((d) => (
+            <div key={d} className="time-range">
+              <strong>{dayShort[d]}</strong>
+              <input
+                type="time"
+                aria-label={`${dayShort[d]} começa`}
+                value={value[d][0]}
+                onChange={(e) =>
+                  onChange({ ...value, [d]: [e.target.value, value[d][1]] })
+                }
+              />
+              às
+              <input
+                type="time"
+                aria-label={`${dayShort[d]} termina`}
+                value={value[d][1]}
+                onChange={(e) =>
+                  onChange({ ...value, [d]: [value[d][0], e.target.value] })
+                }
+              />
+            </div>
+          ))}
+        </div>
+      )}
+      {open.length > 1 && (
+        <button
+          type="button"
+          className="link small"
+          onClick={() => {
+            if (detailed) setAll(common);
+            setDetailed(!detailed);
+          }}
+        >
+          {detailed
+            ? "Mesmo horário para todos"
+            : "Horário diferente em algum dia"}
+        </button>
+      )}
+    </div>
+  );
+}
 function Toggle({ name, checked, onChange, children }) {
   return (
     <label className="check">
@@ -835,7 +928,24 @@ const canPickContacts = () =>
 function TestModePanel({ data, cid, act, notify, refresh, isAdmin }) {
   const [list, setList] = useState({ contacts: [], total: 0, allowed: 0 }),
     [search, setSearch] = useState(""),
-    [phone, setPhone] = useState("");
+    [phone, setPhone] = useState(""),
+    [phoneBook, setPhoneBook] = useState(null),
+    [picked, setPicked] = useState({}),
+    [bookSearch, setBookSearch] = useState("");
+  // Inside the Android app the phone's address book comes from the app.
+  const nativeApp = typeof window !== "undefined" && window.CassistNative;
+  function openPhoneBook() {
+    window.__cassistContacts = (contacts) => {
+      if (!contacts)
+        notify("Sem permissão para ler os contatos do celular.", true);
+      else {
+        setPicked({});
+        setBookSearch("");
+        setPhoneBook(contacts);
+      }
+    };
+    window.CassistNative.pickContacts();
+  }
   const on = data.settings.testMode;
   const load = () =>
     api(`/companies/${cid}/contacts?q=${encodeURIComponent(search)}`)
@@ -911,7 +1021,12 @@ function TestModePanel({ data, cid, act, notify, refresh, isAdmin }) {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
-            {isAdmin && canPickContacts() && (
+            {isAdmin && nativeApp && (
+              <Button variant="secondary" onClick={openPhoneBook}>
+                Escolher dos contatos do celular
+              </Button>
+            )}
+            {isAdmin && !nativeApp && canPickContacts() && (
               <Button variant="secondary" onClick={pick}>
                 Escolher da agenda
               </Button>
@@ -973,6 +1088,59 @@ function TestModePanel({ data, cid, act, notify, refresh, isAdmin }) {
             </p>
           )}
         </>
+      )}
+      {phoneBook && (
+        <Modal
+          title="Contatos do celular"
+          subtitle="Marque quem o assistente pode atender. Só os marcados vão para o cAssistAI."
+          onClose={() => setPhoneBook(null)}
+        >
+          <input
+            className="book-search"
+            aria-label="Buscar nos contatos do celular"
+            placeholder="Buscar por nome ou número"
+            value={bookSearch}
+            onChange={(e) => setBookSearch(e.target.value)}
+          />
+          <ul className="learned-list contact-list">
+            {phoneBook
+              .map((c, i) => ({ ...c, i }))
+              .filter(
+                (c) =>
+                  !bookSearch ||
+                  c.name.toLowerCase().includes(bookSearch.toLowerCase()) ||
+                  c.phone
+                    .replace(/\D/g, "")
+                    .includes(bookSearch.replace(/\D/g, "") || "#"),
+              )
+              .slice(0, 300)
+              .map((c) => (
+                <li key={c.i}>
+                  <Toggle
+                    checked={Boolean(picked[c.i])}
+                    onChange={(v) => setPicked((p) => ({ ...p, [c.i]: v }))}
+                  >
+                    {c.name || "Sem nome"}{" "}
+                    <span className="muted small">{c.phone}</span>
+                  </Toggle>
+                </li>
+              ))}
+          </ul>
+          <Button
+            icon={Check}
+            disabled={!Object.values(picked).some(Boolean)}
+            onClick={async () => {
+              const chosen = phoneBook.filter((_, i) => picked[i]);
+              await add(
+                chosen.map((c) => ({ phone: c.phone, name: c.name })),
+                "agenda",
+              );
+              setPhoneBook(null);
+            }}
+          >
+            Marcar {Object.values(picked).filter(Boolean).length} contato(s)
+          </Button>
+        </Modal>
       )}
     </section>
   );
@@ -1233,50 +1401,37 @@ function AssistantPage({ data, cid, act, notify, refresh, isAdmin, part }) {
             >
               Avisar a equipe quando precisar de atendente
             </Toggle>
-            <h3>Horário de funcionamento</h3>
+            <h3>Quando o bot atende</h3>
+            <Toggle
+              checked={settings.botAlways}
+              onChange={(v) => set("botAlways", v)}
+            >
+              O tempo todo
+            </Toggle>
+            {!settings.botAlways && (
+              <>
+                <p className="muted small">
+                  Fora destes horários o bot não responde: as conversas ficam
+                  para você.
+                </p>
+                <HoursPicker
+                  value={settings.botDays}
+                  onChange={(days) => set("botDays", days)}
+                />
+              </>
+            )}
+            <h3>Horário da empresa</h3>
             <Toggle
               checked={settings.hoursSet}
               onChange={(v) => set("hoursSet", v)}
             >
-              Usar horário (fora dele o assistente avisa quando abre)
+              Informar aos clientes (e usar nos agendamentos)
             </Toggle>
             {settings.hoursSet && (
-              <div className="hours-grid">
-                {[1, 2, 3, 4, 5, 6, 0].map((d) => {
-                  const v = settings.days[d];
-                  return (
-                    <div key={d} className="hours-row">
-                      <Toggle
-                        checked={Boolean(v)}
-                        onChange={(on) =>
-                          setDay(d, on ? ["08:00", "18:00"] : null)
-                        }
-                      >
-                        {dayNames[d]}
-                      </Toggle>
-                      {v ? (
-                        <span>
-                          <input
-                            type="time"
-                            aria-label={`${dayNames[d]} abre`}
-                            value={v[0]}
-                            onChange={(e) => setDay(d, [e.target.value, v[1]])}
-                          />
-                          às
-                          <input
-                            type="time"
-                            aria-label={`${dayNames[d]} fecha`}
-                            value={v[1]}
-                            onChange={(e) => setDay(d, [v[0], e.target.value])}
-                          />
-                        </span>
-                      ) : (
-                        <span className="muted small">fechado</span>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
+              <HoursPicker
+                value={settings.days}
+                onChange={(days) => set("days", days)}
+              />
             )}
             {settings.booking && (
               <label>
@@ -1372,6 +1527,85 @@ function AssistantPage({ data, cid, act, notify, refresh, isAdmin, part }) {
     </>
   );
 }
+// One-time Google key, pasted here instead of editing files on the server.
+function GoogleSetup({ redirect, act, refresh }) {
+  const [id, setId] = useState(""),
+    [secret, setSecret] = useState("");
+  return (
+    <details className="panel settings-card fold" open>
+      <summary>Ligar o Google Agenda (uma vez, uns 10 minutos)</summary>
+      <ol className="setup-steps">
+        <li>
+          No computador, abra{" "}
+          <a
+            href="https://console.cloud.google.com"
+            target="_blank"
+            rel="noreferrer"
+          >
+            console.cloud.google.com
+          </a>{" "}
+          com a sua conta Google e crie um projeto (ex.: “cAssistAI”).
+        </li>
+        <li>
+          Em <strong>APIs e serviços → Biblioteca</strong>, ative a{" "}
+          <strong>Google Calendar API</strong>.
+        </li>
+        <li>
+          Em <strong>Tela de consentimento OAuth</strong> (Google Auth
+          Platform), escolha <strong>Externo</strong>, preencha nome e e-mail e
+          adicione o seu Gmail como <strong>usuário de teste</strong>.
+        </li>
+        <li>
+          Em{" "}
+          <strong>Credenciais → Criar credenciais → ID do cliente OAuth</strong>
+          , tipo <strong>Aplicativo da Web</strong>. Em “URIs de
+          redirecionamento autorizados”, cole:
+          <input readOnly value={redirect} onFocus={(e) => e.target.select()} />
+        </li>
+        <li>Copie o ID do cliente e a chave secreta e cole aqui:</li>
+      </ol>
+      <form
+        onSubmit={async (e) => {
+          e.preventDefault();
+          const r = await act(
+            () =>
+              api("/google/config", {
+                method: "PUT",
+                body: { clientId: id.trim(), clientSecret: secret.trim() },
+              }),
+            "Chave do Google salva. Agora toque em Conectar Google Agenda.",
+          );
+          if (r) refresh();
+        }}
+      >
+        <label>
+          ID do cliente
+          <input
+            value={id}
+            onChange={(e) => setId(e.target.value)}
+            placeholder="…apps.googleusercontent.com"
+            required
+          />
+        </label>
+        <label>
+          Chave secreta do cliente
+          <PasswordInput
+            value={secret}
+            onChange={(e) => setSecret(e.target.value)}
+            required
+          />
+        </label>
+        <Button type="submit" icon={Check}>
+          Salvar chave do Google
+        </Button>
+      </form>
+      <p className="muted small">
+        No app do celular, a autorização abre no navegador; depois é só voltar
+        para o app.
+      </p>
+    </details>
+  );
+}
 function AgendaPage({ data, cid, act, refresh, isAdmin, navigate }) {
   const upcoming = data.bookings.filter((b) => b.status !== "CANCELADO");
   return (
@@ -1393,7 +1627,7 @@ function AgendaPage({ data, cid, act, refresh, isAdmin, navigate }) {
             Desconectar Google Agenda
           </Button>
         )}
-        {isAdmin && !data.google.connected && (
+        {isAdmin && data.google.configured && !data.google.connected && (
           <Button
             icon={CalendarDays}
             onClick={async () => {
@@ -1420,13 +1654,20 @@ function AgendaPage({ data, cid, act, refresh, isAdmin, navigate }) {
           .
         </div>
       )}
+      {isAdmin && !data.google.configured && (
+        <GoogleSetup
+          redirect={data.google.redirect}
+          act={act}
+          refresh={refresh}
+        />
+      )}
       <div className="subtle-note">
         <CalendarDays size={17} />
         {data.google.connected
           ? "Google Agenda conectada: o assistente só oferece horários livres nela e cria o evento “[A confirmar]”."
           : data.google.configured
             ? "Conecte o Google Agenda para o assistente ver seus compromissos e marcar lá."
-            : "Sem Google Agenda: os horários ficam só aqui. Para usar o Google, siga o passo a passo do README (chave do Google no arquivo .env)."}
+            : "Sem Google Agenda: os horários ficam só aqui. Para usar o Google, siga o passo a passo acima."}
       </div>
       <section className="panel">
         {upcoming.length ? (
@@ -1700,12 +1941,15 @@ function ConversationsPage(props) {
         title="Conversas"
         description="O assistente atende; você entra quando precisar."
       >
-        <Button variant="secondary" icon={Bell} onClick={enableNotifications}>
-          Ativar avisos
-        </Button>
-        <Button icon={FlaskConical} onClick={startSimulation}>
-          Nova simulação
-        </Button>
+        {/* On phones the top bar already has the bell and "Testar o bot". */}
+        <span className="desktop-only">
+          <Button variant="secondary" icon={Bell} onClick={enableNotifications}>
+            Ativar avisos
+          </Button>
+          <Button icon={FlaskConical} onClick={startSimulation}>
+            Nova simulação
+          </Button>
+        </span>
       </PageTitle>
       <Tabs
         value={tab}
@@ -3156,11 +3400,9 @@ function SettingsPage({
   }, [cid, adding]);
   return (
     <>
-      <PageTitle
-        title="Do seu jeito, bem organizado"
-        description="Gerencie a empresa, os limites da conta e quem participa do atendimento."
-      >
-        {isAdmin && (
+      {isAdmin && (
+        <div className="section-actions">
+          {/* Only the platform owner adds client companies. */}
           <Button
             icon={Building2}
             variant="secondary"
@@ -3168,14 +3410,11 @@ function SettingsPage({
           >
             Nova empresa
           </Button>
-        )}
-      </PageTitle>
+        </div>
+      )}
       <div className="settings-grid">
         <section className="panel settings-card">
           <h2>Dados da empresa</h2>
-          <p className="muted">
-            A identidade da central continua sendo cAssistAI.
-          </p>
           <form
             key={data.company.id}
             onSubmit={async (e) => {
