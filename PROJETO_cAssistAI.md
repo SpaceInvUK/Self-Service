@@ -465,6 +465,7 @@ Toda alteração no app passa a ser registrada aqui, da mais recente para a mais
 - Causa: cada APK (1.0.1, 1.0.2, 1.0.3) saiu assinado com uma chave diferente (conferido pelos certificados). O cache da chave no GitHub nunca guardou nada (o arquivo não existia onde o cache procurava).
 - Correção: o GitHub Actions cria uma chave própria do cAssistAI uma vez e a guarda no cache do GitHub, fora do repositório; cada nova versão reaproveita essa chave e salva de novo. Se existir o segredo `ANDROID_KEYSTORE_B64` no repositório, ele tem prioridade (forma mais segura, para depois).
 - Limite: o cache do GitHub apaga o que fica 7 dias sem uso. Se passar mais de 7 dias sem nova versão do app, a chave pode se perder e será preciso desinstalar/instalar de novo. Solução definitiva: guardar a chave como segredo do repositório (precisa do computador).
+- Verificado: APKs 1.0.4 e 1.0.5 (duas execuções seguidas) saíram com o mesmo certificado (6f364284…), então o 1.0.5 instala por cima do 1.0.4. Servidor online confirmado na versão 4ae94fe (inclui a correção do conector da 1.7.2). Não verificado: instalação no celular do proprietário.
 - O proprietário precisa desinstalar o app atual uma única vez e instalar o 1.0.4; depois disso as atualizações instalam por cima.
 
 **1.7.2 — 30/11/2026 — conector se apresenta como Chrome**
