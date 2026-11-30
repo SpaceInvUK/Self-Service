@@ -1,6 +1,14 @@
 import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
+  t as tr,
+  LANGS,
+  LOCALE,
+  savedLang,
+  setLang,
+  startTranslation,
+} from "./i18n/index.js";
+import {
   LayoutDashboard,
   MessageCircle,
   BookOpen,
@@ -47,14 +55,14 @@ import {
 } from "lucide-react";
 import "./styles.css";
 const BRL = (v) =>
-  new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(
+  new Intl.NumberFormat(LOCALE, { style: "currency", currency: "BRL" }).format(
     (v || 0) / 100,
   );
-const count = (v) => new Intl.NumberFormat("pt-BR").format(v || 0);
+const count = (v) => new Intl.NumberFormat(LOCALE).format(v || 0);
 const date = (v) =>
-  new Date(v).toLocaleDateString("pt-BR", { day: "2-digit", month: "short" });
+  new Date(v).toLocaleDateString(LOCALE, { day: "2-digit", month: "short" });
 const time = (v) =>
-  new Date(v).toLocaleTimeString("pt-BR", {
+  new Date(v).toLocaleTimeString(LOCALE, {
     hour: "2-digit",
     minute: "2-digit",
   });
@@ -478,8 +486,8 @@ function App() {
                   "Notification" in window &&
                   Notification.permission === "granted"
                 )
-                  new Notification("cAssistAI · Atendimento", {
-                    body: `${c.contact} precisa de um atendente.`,
+                  new Notification("cAssistAI", {
+                    body: tr(`${c.contact} precisa de um atendente.`),
                   });
               }
           }
@@ -832,7 +840,7 @@ const dayNames = [
   "Sábado",
 ];
 const whenLabel = (iso, tz) =>
-  new Date(iso).toLocaleString("pt-BR", {
+  new Date(iso).toLocaleString(LOCALE, {
     timeZone: tz,
     weekday: "short",
     day: "2-digit",
@@ -1098,7 +1106,7 @@ function TestModePanel({ data, cid, act, notify, refresh, isAdmin }) {
                       {" "}
                       {c.phone ? `+${c.phone}` : ""}
                       {c.source === "mensagem" && c.last_seen
-                        ? ` · escreveu ${new Date(c.last_seen).toLocaleDateString("pt-BR")}`
+                        ? ` · escreveu ${new Date(c.last_seen).toLocaleDateString(LOCALE)}`
                         : ""}
                     </span>
                   </Toggle>
@@ -1516,7 +1524,7 @@ function AssistantPage({ data, cid, act, notify, refresh, isAdmin, part }) {
               >
                 {[60, 120, 180, 300, 600].map((sec) => (
                   <option key={sec} value={sec}>
-                    {sec / 60} minuto{sec > 60 ? "s" : ""}
+                    {`${sec / 60} ${sec > 60 ? "minutos" : "minuto"}`}
                   </option>
                 ))}
               </select>
@@ -1986,7 +1994,11 @@ function HomePage({
                 <t.icon size={20} />
                 <div>
                   <strong>{t.text}</strong>
-                  {t.sub && <span className="muted small">{t.sub}</span>}
+                  {t.sub && (
+                    <span className="muted small" translate="no">
+                      {t.sub}
+                    </span>
+                  )}
                 </div>
                 <Button onClick={t.go}>{t.label}</Button>
               </li>
@@ -2113,6 +2125,7 @@ function TeamChat({ data, cid, act, refresh, isAdmin, groupName }) {
             <div
               key={i}
               className={"team-msg " + (m.role === "bot" ? "bot" : "me")}
+              translate="no"
             >
               {m.text.replace(/^🤖\s*/, "")}
             </div>
@@ -2206,6 +2219,20 @@ function AdjustPage(props) {
               {user.name} · <span className="muted">{user.email}</span> ·{" "}
               {isAdmin ? "Administrador" : "Atendente"}
             </p>
+            <label className="field">
+              <span>Idioma do painel</span>
+              <select
+                value={savedLang()}
+                onChange={(e) => setLang(e.target.value)}
+              >
+                <option value="auto">Automático (idioma do celular)</option>
+                {LANGS.map(([code, name]) => (
+                  <option key={code} value={code} translate="no">
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </label>
             <Button variant="secondary" icon={LogOut} onClick={logout}>
               Sair
             </Button>
@@ -2650,7 +2677,9 @@ function Inbox({
                     <strong>{c.contact}</strong>
                     <small>{time(c.updated)}</small>
                   </div>
-                  <p>{c.last_message || "Comece uma conversa"}</p>
+                  <p translate={c.last_message ? "no" : undefined}>
+                    {c.last_message || "Comece uma conversa"}
+                  </p>
                   <span
                     className={
                       "conversation-status " +
@@ -2771,7 +2800,7 @@ function Inbox({
                           ? "cAssistAI"
                           : "Atendente"}
                     </small>
-                    <div>{m.text}</div>
+                    <div translate="no">{m.text}</div>
                     <footer>
                       {time(m.created)}
                       {m.role !== "customer" && (
@@ -3132,7 +3161,7 @@ function Numbers({ data, cid, act, notify, isAdmin }) {
               <small>
                 Último contato:{" "}
                 {n.heartbeat
-                  ? new Date(n.heartbeat).toLocaleString("pt-BR")
+                  ? new Date(n.heartbeat).toLocaleString(LOCALE)
                   : "aguardando conector"}
               </small>
               {isAdmin && (
@@ -3394,7 +3423,7 @@ function Usage({ data }) {
         <section className="panel usage-main">
           <span className="eyebrow">
             FRANQUIA MENSAL ·{" "}
-            {new Date().toLocaleDateString("pt-BR", {
+            {new Date().toLocaleDateString(LOCALE, {
               month: "long",
               year: "numeric",
             })}
@@ -3674,3 +3703,4 @@ function SettingsPage({
   );
 }
 createRoot(document.getElementById("root")).render(<App />);
+startTranslation();

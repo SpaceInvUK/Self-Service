@@ -443,7 +443,7 @@ Próximos passos:
 1. Desinstalar o app antigo, instalar o APK novo e conectar o WhatsApp (Ajustes → WhatsApp → Adicionar → "Conectar com um código"). Em Ajustes → Atendimento, marcar quem participa do teste.
 2. Criar no WhatsApp o grupo "cAssist" com o número conectado e a equipe.
 3. Testar com conversas reais: dúvida, orçamento, pergunta à equipe, áudio, agendamento.
-4. Depois: chave do Google Agenda (uma vez, no computador; os clientes só tocam em "Conectar"), guardar a chave do APK como segredo do GitHub, idioma, modelos por ramo, lembretes de agendamento.
+4. Depois: chave do Google Agenda (uma vez, no computador; os clientes só tocam em "Conectar"), guardar a chave do APK como segredo do GitHub, modelos por ramo, lembretes de agendamento.
 
 #### Roteiro do primeiro teste real
 
@@ -460,6 +460,14 @@ Ter em mãos: o celular com o WhatsApp que vai atender (de preferência um núme
 ### Registro de alterações
 
 Toda alteração no app passa a ser registrada aqui, da mais recente para a mais antiga.
+
+**1.9.0 — 30/11/2026 — painel em 4 idiomas**
+
+- Decisão do proprietário: o painel segue o idioma do celular/computador: português, inglês, espanhol e italiano. Outros idiomas ficam em português. Em Ajustes → Empresa → Sua conta há "Idioma do painel" (Automático ou escolher um), salvo só naquele aparelho.
+- Como funciona: o painel continua escrito em português; `src/i18n/index.js` troca os textos da tela usando a tabela `src/i18n/dict.tsv` (uma linha por texto: pt, en, es, it; `{0}` marca nomes e números). Conversas dos clientes, mensagens do grupo e o que o dono digitou têm `translate="no"` e nunca são traduzidos. Datas e números seguem o idioma; o dinheiro continua em real.
+- Bot: passa a responder o cliente no idioma em que ele escreveu (instrução no prompt). As frases fixas do servidor (ex.: aviso de transferência para atendente) e as mensagens ao grupo da equipe continuam em português.
+- Para textos novos no painel: acrescentar a linha em `dict.tsv`; sem a linha, o texto aparece em português.
+- Verificado: telas principais (Início, Conversas, Ensinar, Agenda, Ajustes e abas, simulador) varridas em inglês, espanhol e italiano sem texto em português sobrando; troca de idioma pelo seletor; `npm test`, testes de navegador (agora fixados em pt-BR), `npm run build`. Não verificado: janelas menos usadas (importar planilha, criar empresa, funcionários) podem ter algum texto sem tradução; resposta real da IA em outro idioma.
 
 **1.8.2 — 30/11/2026 — logo novo**
 

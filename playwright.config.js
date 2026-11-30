@@ -6,6 +6,8 @@ export default defineConfig({
   use: {
     baseURL: "http://127.0.0.1:3100",
     headless: true,
+    // The panel follows the browser language; the tests read Portuguese.
+    locale: "pt-BR",
     launchOptions: {
       executablePath: "/usr/bin/chromium",
       args: ["--no-sandbox"],
