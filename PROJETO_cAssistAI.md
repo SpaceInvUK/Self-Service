@@ -461,6 +461,12 @@ Ter em mãos: o celular com o WhatsApp que vai atender (de preferência um núme
 
 Toda alteração no app passa a ser registrada aqui, da mais recente para a mais antiga.
 
+**1.8.2 — 30/11/2026 — logo novo**
+
+- Decisão do proprietário: logo minimalista com 3 bolinhas que representam a "trindade": cliente (bolinha com pontinha de balão), bot (bolinha com dois olhinhos) e você (bolinha da frente), com duas folhinhas em V em cima, sobre fundo roxo (#5B1F5E). Rascunhos descartados: cacho realista antigo, folha parecida com a da Apple, folhas de 3 lobos/pontas, leque.
+- Desenho guardado em `design/cassistai-icon.svg`; `design/render.cjs` gera o logo do site (`public/cassis.png`) e os ícones do Android (fundo roxo + desenho no meio, no tamanho que cabe no recorte redondo).
+- Verificado: tela de entrada e menu lateral com o logo novo; simulação do recorte redondo do Android; `npm test`, testes de navegador. Não verificado: o ícone num celular (sai no APK 1.0.8).
+
 **1.8.1 — 30/11/2026 — topo fixo e menu de baixo no lugar certo**
 
 - Relato: no app 1.0.6 o menu de baixo subiu demais (ficou longe dos botões do Android) e o topo rolava junto com a página.

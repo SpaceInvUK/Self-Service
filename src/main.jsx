@@ -126,7 +126,7 @@ async function readResponse(r) {
 function Brand({ large = false }) {
   return (
     <div className={"brand " + (large ? "large" : "")}>
-      <img src="/cassis.png" alt="Três frutas de cassis com folha verde" />
+      <img src="/cassis.png" alt="cAssistAI: cliente, assistente e você" />
       <span>
         cAssist<span className="brand-ai">AI</span>
       </span>

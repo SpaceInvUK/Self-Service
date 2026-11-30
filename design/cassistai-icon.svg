@@ -1,0 +1,16 @@
+<!-- cAssistAI icon: cliente (balão), bot (olhos) e você (na frente), com duas folhinhas.
+     The art is drawn in a 220 box; render.cjs centers and scales it. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220">
+  <g id="art">
+    <g fill="#7ED957">
+      <path d="M110 62 C96 60 80 48 78 30 C96 30 108 44 110 62 Z"/>
+      <path d="M110 62 C124 60 140 48 142 30 C124 30 112 44 110 62 Z"/>
+    </g>
+    <circle cx="64" cy="104" r="48" fill="#D9B8E6"/>
+    <path d="M30 136 L8 172 L52 150 Z" fill="#D9B8E6"/>
+    <circle cx="156" cy="104" r="48" fill="#FFFFFF"/>
+    <circle cx="141" cy="99" r="7" fill="#5B1F5E"/>
+    <circle cx="171" cy="99" r="7" fill="#5B1F5E"/>
+    <circle cx="110" cy="164" r="50" fill="#A45BB0" stroke="#5B1F5E" stroke-width="7"/>
+  </g>
+</svg>
