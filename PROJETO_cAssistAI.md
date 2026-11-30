@@ -464,6 +464,7 @@ Toda alteração no app passa a ser registrada aqui, da mais recente para a mais
 - Relato: o código de 8 letras é gerado, mas nunca funciona no WhatsApp. O teste foi feito antes de o servidor receber a 1.7.1 (ainda em 523b996), então o código velho na tela ainda pode ter influído.
 - Encontrado no Baileys: o pedido de código envia ao WhatsApp o nome do "navegador" do aparelho (`companion_platform_display`); o conector usava "cAssistAI (Ubuntu)", nome que não é de navegador, e há relatos de o código falhar com nomes personalizados. Agora usa `Browsers.ubuntu("Chrome")` (aparece como "Chrome (Ubuntu)" em Aparelhos conectados). Cada tentativa de conexão passa a durar 2 min (`qrTimeout`), dando mais tempo para digitar o código.
 - Verificado: sintaxe do conector. Não verificado: pareamento real (depende do celular do proprietário).
+- APK 1.0.3 publicado (GitHub Actions, execução 3) e conferido: ícone adaptativo com fundo transparente, permissão de contatos e ponte `CassistNative` presentes. A mudança do conector não altera o APK.
 
 **1.7.1 — 30/11/2026 — conexão do WhatsApp pelo código e ícone sem fundo**
 
