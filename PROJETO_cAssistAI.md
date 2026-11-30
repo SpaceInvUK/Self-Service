@@ -468,7 +468,7 @@ Toda alteração no app passa a ser registrada aqui, da mais recente para a mais
 - Botão principal no Início: "Atendimento ligado" (verde) / "Atendimento desligado" (vermelho). Desligado, o bot não responde ninguém (nem o aviso de "vou encaminhar"); as mensagens ficam para a equipe. O "Testar o bot" continua funcionando. Com ele desligado, todas as outras telas mostram uma faixa vermelha com o botão "Ligar". Ajuste novo `botOn` (padrão: ligado).
 - Verde: interruptores ligados e o status "ligado" usam verde (#2f9e64), combinando com a folha do logo.
 - App Android: o painel começa abaixo da hora/bateria e acima dos botões de navegação e do teclado (Android 15 desenha o app por trás dessas barras); barra de cima clara com ícones escuros. Precisa do APK novo (1.0.6), que instala por cima do 1.0.4/1.0.5.
-- Verificado: `npm test` (20), `npm run build`, testes de navegador (2) e telas no tamanho de celular (Início, Conversas, Ajustes ligado/desligado) e no computador. Não verificado: o APK novo no celular (compila no GitHub; não há Android aqui).
+- Verificado: `npm test` (20), `npm run build`, testes de navegador (2) e telas no tamanho de celular (Início, Conversas, Ajustes ligado/desligado) e no computador. APK 1.0.6 compilado no GitHub e publicado, com a mesma assinatura do 1.0.4/1.0.5 (6f364284…). Não verificado: o APK novo aberto num celular (não há Android aqui).
 
 **APK 1.0.4 — 30/11/2026 — atualização do app sem "app não instalado"**
 
