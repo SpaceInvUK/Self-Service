@@ -616,9 +616,12 @@ function App() {
       )}
       <div className="main">
         <header className="topbar">
-          <div className="breadcrumb">
-            <strong>{pages.find((p) => p[0] === page)?.[1]}</strong>
-          </div>
+          {/* One title per page, Slack-style: the page name lives here only. */}
+          <h1 className="top-title">
+            {page === "overview"
+              ? `Olá, ${session.user.name.split(" ")[0]}.`
+              : pages.find((p) => p[0] === page)?.[1]}
+          </h1>
           <div className="top-actions">
             {data && (
               <button className="top-test" onClick={startSimulation}>
@@ -651,6 +654,14 @@ function App() {
         <main
           className={"content " + (page === "inbox" ? "inbox-content" : "")}
         >
+          {data && data.settings.botOn === false && page !== "overview" && (
+            <BotOffBanner
+              cid={cid}
+              act={act}
+              refresh={refresh}
+              isAdmin={isAdmin}
+            />
+          )}
           {!data ? (
             <div className="loading-panel">
               Carregando sua empresa…
@@ -1625,6 +1636,7 @@ function AgendaPage({ data, cid, act, refresh, isAdmin, navigate }) {
   return (
     <>
       <PageTitle
+        main
         title="Agenda"
         description="Horários marcados pelo assistente. Confirme com o cliente e marque aqui."
       >
@@ -1773,8 +1785,68 @@ function Tabs({ options, value, onChange }) {
     </div>
   );
 }
+// The main switch: the bot answers customers or stays completely quiet.
+async function setBotOn(on, { cid, act, refresh }) {
+  const r = await act(
+    () =>
+      api(`/companies/${cid}/settings`, { method: "PUT", body: { botOn: on } }),
+    on
+      ? "Atendimento ligado: o bot voltou a responder."
+      : "Atendimento desligado: o bot não responde ninguém.",
+  );
+  if (r) refresh();
+}
+function BotPower({ data, cid, act, refresh, isAdmin }) {
+  const on = data.settings.botOn !== false;
+  return (
+    <section className={"bot-power " + (on ? "on" : "off")}>
+      <span className="power-dot" />
+      <div>
+        <strong>{on ? "Atendimento ligado" : "Atendimento desligado"}</strong>
+        <span className="small">
+          {!on
+            ? "O bot não responde ninguém. As mensagens ficam para você."
+            : data.settings.testMode
+              ? "Modo teste: responde só os contatos marcados."
+              : "O bot está respondendo os clientes."}
+        </span>
+      </div>
+      <label className="check power-switch">
+        <input
+          type="checkbox"
+          aria-label="Atendimento do bot"
+          checked={on}
+          disabled={!isAdmin}
+          onChange={(e) => setBotOn(e.target.checked, { cid, act, refresh })}
+        />
+      </label>
+    </section>
+  );
+}
+function BotOffBanner({ cid, act, refresh, isAdmin }) {
+  return (
+    <div className="bot-off-banner" role="status">
+      <span className="power-dot" />
+      <span>Atendimento desligado: o bot não está respondendo.</span>
+      {isAdmin && (
+        <button onClick={() => setBotOn(true, { cid, act, refresh })}>
+          Ligar
+        </button>
+      )}
+    </div>
+  );
+}
 // Início: what needs the owner now, plus the first steps until they are done.
-function HomePage({ data, user, navigate, startSimulation }) {
+function HomePage({
+  data,
+  user,
+  navigate,
+  startSimulation,
+  cid,
+  act,
+  refresh,
+  isAdmin,
+}) {
   const first = user.name.split(" ")[0];
   const known =
     (data.knowledge?.products?.length || 0) +
@@ -1865,8 +1937,16 @@ function HomePage({ data, user, navigate, startSimulation }) {
   return (
     <>
       <PageTitle
+        main
         title={`Olá, ${first}.`}
         description="Aqui está o que precisa de você."
+      />
+      <BotPower
+        data={data}
+        cid={cid}
+        act={act}
+        refresh={refresh}
+        isAdmin={isAdmin}
       />
       {doneCount < steps.length && (
         <section className="panel settings-card first-steps">
@@ -1952,6 +2032,7 @@ function ConversationsPage(props) {
   return (
     <>
       <PageTitle
+        main
         title="Conversas"
         description="O assistente atende; você entra quando precisar."
       >
@@ -1969,7 +2050,7 @@ function ConversationsPage(props) {
         value={tab}
         onChange={(id) => setSection(id === "quotes" ? "quotes" : "")}
         options={[
-          ["chats", "Conversas", waiting],
+          ["chats", "Mensagens", waiting],
           ["quotes", "Orçamentos", 0],
         ]}
       />
@@ -2062,6 +2143,7 @@ function TeachPage(props) {
   return (
     <>
       <PageTitle
+        main
         title="Ensinar"
         description="Converse com seu assistente, responda o que ele perguntou e veja o que ele já sabe."
       />
@@ -2085,6 +2167,7 @@ function AdjustPage(props) {
   return (
     <>
       <PageTitle
+        main
         title="Ajustes"
         description="Como o assistente atende, o WhatsApp e a sua empresa."
       />
@@ -2132,9 +2215,10 @@ function AdjustPage(props) {
     </>
   );
 }
-function PageTitle({ eyebrow, title, description, children }) {
+function PageTitle({ eyebrow, title, description, children, main }) {
+  // main: the page's own title, already shown in the top bar.
   return (
-    <div className="page-heading">
+    <div className={"page-heading" + (main ? " main-heading" : "")}>
       <div>
         {eyebrow && <span className="eyebrow">{eyebrow}</span>}
         <h1>{title}</h1>

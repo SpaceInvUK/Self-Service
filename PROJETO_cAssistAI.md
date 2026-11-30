@@ -425,23 +425,25 @@ Histórico: **0.2 — 08/11/2026:** primeira implementação funcional da centra
 
 ### Situação atual e próximos passos
 
-Atualizado em 24/11/2026 (site conferido no ar e na versão mais recente).
+Atualizado em 30/11/2026.
 
 | Item | Situação |
 |---|---|
 | Site online | **https://cassistai.duckdns.org** no ar (Oracle Cloud Always Free + DuckDNS), HTTPS válido até 10/02/2027 (renovação automática), http redireciona para https, versão mais recente do painel |
 | Conta administradora | Já criada (o cadastro inicial está fechado) |
 | IA (Groq) | Chave configurada no servidor |
-| WhatsApp no servidor | Modo de conexão local ativo; conexão de um número ainda não conferida |
+| WhatsApp no servidor | Conexão por código corrigida (1.7.1/1.7.2, já no servidor); falta o proprietário testar de novo |
+| Atendimento | Botão liga/desliga no Início (1.8.0) |
+| App Android | Link fixo do APK; a partir do 1.0.4 as atualizações instalam por cima (desinstalar uma vez a versão antiga) |
 | Modo teste | Ligado por padrão (v1.0): só responde contatos marcados |
 | App no computador (Windows) | `Iniciar cAssistAI.bat`, com atualização automática |
 | WhatsApp, Groq e Google reais | Ainda não testados de ponta a ponta |
 
 Próximos passos:
-1. Entrar no site pelo celular e conectar o WhatsApp (WhatsApp → Adicionar → "Conectar com um código"). Em Assistente → "Quem o assistente atende", marcar quem participa do teste.
+1. Desinstalar o app antigo, instalar o APK novo e conectar o WhatsApp (Ajustes → WhatsApp → Adicionar → "Conectar com um código"). Em Ajustes → Atendimento, marcar quem participa do teste.
 2. Criar no WhatsApp o grupo "cAssist" com o número conectado e a equipe.
 3. Testar com conversas reais: dúvida, orçamento, pergunta à equipe, áudio, agendamento.
-4. Depois: Google Agenda online (cliente OAuth "Aplicativo da Web"), modelos por ramo, lembretes de agendamento, visual.
+4. Depois: chave do Google Agenda (uma vez, no computador; os clientes só tocam em "Conectar"), guardar a chave do APK como segredo do GitHub, idioma, modelos por ramo, lembretes de agendamento.
 
 #### Roteiro do primeiro teste real
 
@@ -458,6 +460,15 @@ Ter em mãos: o celular com o WhatsApp que vai atender (de preferência um núme
 ### Registro de alterações
 
 Toda alteração no app passa a ser registrada aqui, da mais recente para a mais antiga.
+
+**1.8.0 — 30/11/2026 — um título por tela, botão de ligar/desligar o atendimento, app abaixo da barra do celular**
+
+- Pedido: o nome da tela aparecia 3 vezes (barra de cima, título grande e aba), com uma faixa separando o topo; os botões do app ficavam embaixo da hora/bateria; faltava um botão para desligar o atendimento todo, bem visível; usar verde em algum detalhe.
+- Topo estilo Slack: o nome da tela fica só na barra de cima (grande, sem linha separando). No Início mostra "Olá, Nome.". A aba "Conversas" dentro de Conversas virou "Mensagens".
+- Botão principal no Início: "Atendimento ligado" (verde) / "Atendimento desligado" (vermelho). Desligado, o bot não responde ninguém (nem o aviso de "vou encaminhar"); as mensagens ficam para a equipe. O "Testar o bot" continua funcionando. Com ele desligado, todas as outras telas mostram uma faixa vermelha com o botão "Ligar". Ajuste novo `botOn` (padrão: ligado).
+- Verde: interruptores ligados e o status "ligado" usam verde (#2f9e64), combinando com a folha do logo.
+- App Android: o painel começa abaixo da hora/bateria e acima dos botões de navegação e do teclado (Android 15 desenha o app por trás dessas barras); barra de cima clara com ícones escuros. Precisa do APK novo (1.0.6), que instala por cima do 1.0.4/1.0.5.
+- Verificado: `npm test` (20), `npm run build`, testes de navegador (2) e telas no tamanho de celular (Início, Conversas, Ajustes ligado/desligado) e no computador. Não verificado: o APK novo no celular (compila no GitHub; não há Android aqui).
 
 **APK 1.0.4 — 30/11/2026 — atualização do app sem "app não instalado"**
 

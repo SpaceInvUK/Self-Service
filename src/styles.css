@@ -3644,3 +3644,125 @@ details.fold[open] > summary {
     display: none;
   }
 }
+/* One title per page (Slack-style): the top bar holds the page name, no
+   separate header band and no repeated heading below it. */
+:root {
+  --on: #2f9e64;
+  --off: #d64545;
+}
+.topbar {
+  background: #f7f8fa;
+  border-bottom: 0;
+}
+.top-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  color: #302c35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.main-heading h1,
+.main-heading .eyebrow {
+  display: none;
+}
+.main-heading {
+  margin-top: -8px;
+}
+/* Main switch for the bot. */
+.bot-power {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--on);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+.bot-power.off {
+  border-left-color: var(--off);
+  background: #fff6f6;
+}
+.bot-power > div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.bot-power strong {
+  font-size: 15px;
+  color: #302c35;
+}
+.bot-power .small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.power-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--on);
+  box-shadow: 0 0 0 4px #2f9e6422;
+  flex: none;
+}
+.bot-power.off .power-dot,
+.bot-off-banner .power-dot {
+  background: var(--off);
+  box-shadow: 0 0 0 4px #d6454522;
+}
+.power-switch {
+  padding: 0;
+}
+.check input:checked {
+  background: var(--on) !important;
+}
+.power-switch input:not(:checked) {
+  background: var(--off) !important;
+}
+.bot-off-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #fff1f1;
+  border: 1px solid #f3c9c9;
+  color: #a12d2d;
+  border-radius: 12px;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.bot-off-banner span:nth-child(2) {
+  flex: 1;
+}
+.bot-off-banner button {
+  border: 0;
+  background: var(--on);
+  color: #fff;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-weight: 700;
+}
+@media (max-width: 900px) {
+  .topbar {
+    height: 54px;
+  }
+  .top-title {
+    font-size: 20px;
+  }
+  .content {
+    padding-top: 4px;
+  }
+  .main-heading:not(:has(.heading-actions > :not(.desktop-only))) {
+    display: none;
+  }
+  .main-heading {
+    margin-top: 0;
+  }
+}

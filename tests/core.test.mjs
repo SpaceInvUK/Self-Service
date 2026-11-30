@@ -191,6 +191,10 @@ test("team settings: group names and validation", async () => {
   );
   assert.deepEqual(next.authorized, ["5511987654321"]);
   assert.throws(() => cleanSettings({ teamTimeout: 5 }, s));
+  // Main switch: on by default, can be turned off and kept off.
+  assert.equal(s.botOn, true);
+  const off = cleanSettings({ botOn: false }, s);
+  assert.equal(settingsFor({ settings: JSON.stringify(off) }).botOn, false);
 });
 test("test mode: contacts match with or without the Brazilian 9 and by WhatsApp ids", async () => {
   const { openDB, run, uid, now } = await import("../server/db.mjs");

@@ -934,6 +934,8 @@ async function respond(id) {
       c.company_id,
     );
     const st = settingsFor(co);
+    // The simulator keeps working so the owner can test with the bot off.
+    if (!st.botOn && c.mode !== "simulation") return;
     if (!st.botAlways && !withinDays(st.botDays, st.tz)) return;
   }
   const company = one(db, "SELECT * FROM companies WHERE id=?", c.company_id),

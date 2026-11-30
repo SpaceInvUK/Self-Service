@@ -65,6 +65,8 @@ export function settingsFor(company) {
     slot: slotOptions.includes(s.slot) ? s.slot : 60,
     gap: [0, 5, 10, 15, 30, 60].includes(s.gap) ? s.gap : 0,
     days: { ...defaultDays, ...(s.days || {}) },
+    // Main switch: false = the bot answers nobody.
+    botOn: s.botOn !== false,
     // When the bot answers: always (default) or only in botDays.
     botAlways: s.botAlways !== false,
     botDays: { ...defaultDays, ...(s.botDays || {}) },
@@ -87,6 +89,7 @@ export function cleanSettings(input, current) {
     "notifyOwner",
     "hoursSet",
     "botAlways",
+    "botOn",
   ])
     if (typeof input[k] === "boolean") out[k] = input[k];
   if (slotOptions.includes(input.slot)) out.slot = input.slot;
@@ -517,11 +520,12 @@ export function expireQuestions(db) {
       "SELECT * FROM companies WHERE id=?",
       row.company_id,
     );
-    sendBot(
-      db,
-      c,
-      "Ainda não consegui a confirmação. Vou encaminhar sua conversa a um colega para continuar o atendimento.",
-    );
+    if (settingsFor(company).botOn || c.mode === "simulation")
+      sendBot(
+        db,
+        c,
+        "Ainda não consegui a confirmação. Vou encaminhar sua conversa a um colega para continuar o atendimento.",
+      );
     run(
       db,
       "UPDATE conversations SET status='AGUARDANDO_ATENDENTE',context='{}' WHERE id=?",

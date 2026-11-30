@@ -4,7 +4,7 @@
         <item name="android:colorPrimary">#51345D</item>
         <item name="android:colorPrimaryDark">#372744</item>
         <item name="android:colorAccent">#6B4A7A</item>
-        <item name="android:statusBarColor">#372744</item>
+        <item name="android:statusBarColor">#F7F8FA</item>
         <item name="android:windowBackground">@android:color/white</item>
     </style>
 </resources>
